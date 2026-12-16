@@ -18,6 +18,8 @@ const authLimiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
+  // Back4app berjalan di belakang proxy; jangan error karena header X-Forwarded-For
+  validate: { xForwardedForHeader: false },
 });
 
 router.post('/register', authLimiter, validate(authController.registerSchema), authController.register);
