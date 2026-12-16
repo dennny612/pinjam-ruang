@@ -1,7 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { JsonWebTokenError, TokenExpiredError } from 'jsonwebtoken';
-import { env } from '../config/env';
 
 interface AppError extends Error {
   statusCode?: number;
@@ -15,9 +14,8 @@ export function errorMiddleware(
   res: Response,
   _next: NextFunction
 ): void {
-  if (env.NODE_ENV === 'development') {
-    console.error(`[ERROR] ${req.method} ${req.path}:`, err);
-  }
+  // Selalu catat error (termasuk di production) supaya muncul di Runtime Logs back4app
+  console.error(`[ERROR] ${req.method} ${req.path}:`, err);
 
   // Zod validation error
   if (err instanceof ZodError) {
