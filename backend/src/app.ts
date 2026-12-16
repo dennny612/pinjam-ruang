@@ -18,10 +18,28 @@ import { setSocketIO } from './services/bookingService';
 const app = express();
 const httpServer = createServer(app);
 
+// ─── CORS Origin Checker ──────────────────────────────────────────────────────
+const allowedOrigins = [env.CLIENT_URL, 'http://localhost:3000'];
+
+const checkOrigin = (
+  origin: string | undefined,
+  callback: (err: Error | null, allow?: boolean) => void
+) => {
+  // izinkan request tanpa origin (Postman, curl) dan origin terdaftar
+  if (!origin || allowedOrigins.includes(origin)) {
+    return callback(null, true);
+  }
+  // izinkan URL preview Vercel milik project ini
+  if (/^https:\/\/pinjam-ruang-.*\.vercel\.app$/.test(origin)) {
+    return callback(null, true);
+  }
+  callback(new Error('Not allowed by CORS'));
+};
+
 // ─── Socket.IO ────────────────────────────────────────────────────────────────
 const io = new SocketServer(httpServer, {
   cors: {
-    origin: env.CLIENT_URL,
+    origin: checkOrigin,
     methods: ['GET', 'POST'],
     credentials: true,
   },
@@ -42,7 +60,7 @@ app.use(
 
 app.use(
   cors({
-    origin: env.CLIENT_URL,
+    origin: checkOrigin,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
