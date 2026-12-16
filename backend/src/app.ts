@@ -16,6 +16,10 @@ import { setSocketIO } from './services/bookingService';
 
 // ─── Express App ──────────────────────────────────────────────────────────────
 const app = express();
+
+// Back4app berjalan di belakang proxy, jadi Express harus memercayai header X-Forwarded-For
+app.set('trust proxy', 1);
+
 const httpServer = createServer(app);
 
 // ─── CORS Origin Checker ──────────────────────────────────────────────────────
